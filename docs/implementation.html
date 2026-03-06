@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Implementation Plan - D0 Referral Campaign</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">← D0 Referral</a>
+      <div class="nav-links">
+        <a href="executive-summary.html">Summary</a>
+        <a href="spec.html">Spec</a>
+        <a href="implementation.html">Plan</a>
+        <a href="quickstart.html">Start</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="doc-container">
+    <article class="doc-content">
+      <h1>D0 Referral Campaign - Implementation Plan</h1>
+
+<h2>Project Structure</h2>
+
+<pre><code class="language-">d0-referral/
+├── backend/
+│   ├── src/
+│   │   ├── services/
+│   │   │   ├── referral-code.service.ts
+│   │   │   ├── anti-sybil.service.ts
+│   │   │   ├── rewards.service.ts
+│   │   │   ├── attribution.service.ts
+│   │   │   └── leaderboard.service.ts
+│   │   ├── controllers/
+│   │   │   ├── referral.controller.ts
+│   │   │   ├── onboarding.controller.ts
+│   │   │   ├── sybil.controller.ts
+│   │   │   └── leaderboard.controller.ts
+│   │   ├── models/
+│   │   │   ├── referral-code.model.ts
+│   │   │   ├── referral.model.ts
+│   │   │   ├── anti-sybil-check.model.ts
+│   │   │   └── reward.model.ts
+│   │   ├── middleware/
+│   │   │   ├── auth.middleware.ts
+│   │   │   ├── rate-limit.middleware.ts
+│   │   │   └── sybil-check.middleware.ts
+│   │   └── utils/
+│   │       ├── device-fingerprint.ts
+│   │       ├── ip-intelligence.ts
+│   │       └── clustering.ts
+│   └── migrations/
+│       ├── 001_create_referral_tables.sql
+│       ├── 002_create_anti_sybil_tables.sql
+│       └── 003_create_rewards_tables.sql
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── SignupPage.tsx
+│   │   │   ├── OnboardingFlow.tsx
+│   │   │   ├── LeaderboardPage.tsx
+│   │   │   └── ReferralDashboard.tsx
+│   │   ├── components/
+│   │   │   ├── ReferralCodeGenerator.tsx
+│   │   │   ├── ProgressTracker.tsx
+│   │   │   ├── WalletConnector.tsx
+│   │   │   ├── SocialConnectors.tsx
+│   │   │   └── RewardCard.tsx
+│   │   └── hooks/
+│   │       ├── useReferral.ts
+│   │       ├── useOnboarding.ts
+│   │       └── useRewards.ts
+│   └── utils/
+│       └── fingerprint.ts
+├── telegram-bot/
+│   ├── src/
+│   │   ├── bot.ts
+│   │   ├── survey-handler.ts
+│   │   ├── honeypot-questions.ts
+│   │   └── webhook-client.ts
+│   └── config/
+│       └── questions.json
+└── analytics/
+    ├── dashboards/
+    │   ├── referral-funnel.json
+    │   ├── sybil-detection.json
+    │   └── leaderboard-stats.json
+    └── queries/
+        ├── conversion-rates.sql
+        └── quality-score.sql</code></pre>
+
+<hr>
+
+<h2>Phase 1: Foundation (Weeks 1-2)</h2>
+
+<h3>Week 1: Backend Core</h3>
+
+<h4>Task 1.1: Database Setup ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Set up PostgreSQL database</li>
+<li>[ ] Run migration scripts (referral_codes, referrals, anti_sybil_checks)</li>
+<li>[ ] Create indexes for performance</li>
+<li>[ ] Set up database backup strategy</li>
+</ul>
+
+<h4>Task 1.2: Referral Code Service ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Implement code generation logic</li>
+<li>[ ] Create API endpoints:</li>
+</ul>
+  - <code>POST /api/referrals/generate</code>
+  - <code>GET /api/referrals/my-codes</code>
+  - <code>GET /api/referrals/validate/:code</code>
+<ul>
+<li>[ ] Add rate limiting (1 code per user)</li>
+<li>[ ] Write unit tests</li>
+</ul>
+
+<h4>Task 1.3: Signup Flow with Referral Tracking ✅</h4>
+<strong>Owner:</strong> Backend Dev + Frontend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Modify existing signup endpoint to accept <code>referralCode</code></li>
+<li>[ ] Capture attribution data (device fingerprint, IP, timestamp)</li>
+<li>[ ] Create referral record on successful signup</li>
+<li>[ ] Return signup success + onboarding checklist</li>
+<li>[ ] Frontend: Update signup form to include referral code input</li>
+</ul>
+
+<h4>Task 1.4: Device Fingerprinting Integration ✅</h4>
+<strong>Owner:</strong> Frontend Dev
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Integrate FingerprintJS library</li>
+<li>[ ] Capture fingerprint on signup page load</li>
+<li>[ ] Send fingerprint to backend with signup request</li>
+<li>[ ] Store fingerprint in anti_sybil_checks table</li>
+</ul>
+
+<h3>Week 2: Onboarding & Anti-Sybil</h3>
+
+<h4>Task 2.1: Wallet Connection Flow ✅</h4>
+<strong>Owner:</strong> Frontend Dev + Backend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Frontend: Build wallet connector UI (MetaMask, WalletConnect)</li>
+<li>[ ] Backend: Create endpoint <code>POST /api/onboarding/connect-wallet</code></li>
+<li>[ ] Verify wallet signature</li>
+<li>[ ] Update <code>referrals.wallet_connected_at</code></li>
+<li>[ ] Trigger anti-sybil wallet clustering check</li>
+</ul>
+
+<h4>Task 2.2: Telegram Bot for Survey ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 4 days
+<ul>
+<li>[ ] Set up Telegram bot via BotFather</li>
+<li>[ ] Implement survey flow with honeypot questions</li>
+<li>[ ] Create question bank (mix of real + honeypot)</li>
+<li>[ ] Send completion webhook to backend</li>
+<li>[ ] Backend: Create endpoint <code>POST /api/webhooks/telegram-survey-complete</code></li>
+</ul>
+
+<h4>Task 2.3: Anti-Sybil Detection Engine (Basic) ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 5 days
+<ul>
+<li>[ ] Implement IP clustering detection (MaxMind or IPQualityScore)</li>
+<li>[ ] Implement wallet clustering analysis (check for common funding sources)</li>
+<li>[ ] Implement device fingerprint deduplication</li>
+<li>[ ] Create risk scoring algorithm (0-100 scale)</li>
+<li>[ ] Build admin review queue UI (simple table)</li>
+<li>[ ] Write unit tests for detection logic</li>
+</ul>
+
+<h4>Task 2.4: Social Connection (Twitter/X) ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Set up Twitter OAuth flow</li>
+<li>[ ] Create endpoint <code>POST /api/onboarding/connect-twitter</code></li>
+<li>[ ] Store Twitter handle in referrals table</li>
+<li>[ ] Update onboarding progress</li>
+</ul>
+
+<h4>Task 2.5: Internal Testing & KOL Preparation ✅</h4>
+<strong>Owner:</strong> QA + Product
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Generate 500 referral codes for team testing</li>
+<li>[ ] Test full onboarding flow</li>
+<li>[ ] Identify and fix bugs</li>
+<li>[ ] Prepare KOL list for Phase 1 distribution</li>
+<li>[ ] Create email templates for KOL outreach</li>
+</ul>
+
+<hr>
+
+<h2>Phase 2: Rewards & Leaderboard (Weeks 3-4)</h2>
+
+<h3>Week 3: Rewards System</h3>
+
+<h4>Task 3.1: Rewards Service ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 4 days
+<ul>
+<li>[ ] Implement progressive unlock logic</li>
+<li>[ ] Create endpoints:</li>
+</ul>
+  - <code>GET /api/rewards/my-rewards</code>
+  - <code>POST /api/rewards/claim/:rewardId</code>
+<ul>
+<li>[ ] Build reward granting logic (XP, card skins, AI credits)</li>
+<li>[ ] Implement reward unlocking triggers:</li>
+</ul>
+  - On invitee activation
+  - On invitee 7-day retention
+<ul>
+<li>[ ] Write unit tests</li>
+</ul>
+
+<h4>Task 3.2: XP/Points System ✅</h4>
+<strong>Owner:</strong> Backend Dev + Frontend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Add <code>xp</code> field to users table</li>
+<li>[ ] Create XP earning rules (per activated referral, per retained user)</li>
+<li>[ ] Build XP calculation service</li>
+<li>[ ] Frontend: Display XP on user profile</li>
+<li>[ ] Add XP gain animations</li>
+</ul>
+
+<h4>Task 3.3: DonutMon Card Skins ✅</h4>
+<strong>Owner:</strong> Design + Frontend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Design 3-5 exclusive card skins for referrers</li>
+<li>[ ] Implement card skin unlock logic</li>
+<li>[ ] Frontend: Build card skin selector UI</li>
+<li>[ ] Store unlocked skins in user profile</li>
+</ul>
+
+<h3>Week 4: Leaderboard & Analytics</h3>
+
+<h4>Task 4.1: Leaderboard Service ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Implement quality score calculation:</li>
+</ul>
+  - Formula: <code>(activated <em> 2) + (retained </em> 5) + (high_value * 10)</code>
+<ul>
+<li>[ ] Create leaderboard table with rankings</li>
+<li>[ ] Build daily leaderboard update job</li>
+<li>[ ] Create endpoint <code>GET /api/leaderboard</code></li>
+<li>[ ] Add filters: all-time, weekly, monthly</li>
+</ul>
+
+<h4>Task 4.2: Leaderboard Frontend ✅</h4>
+<strong>Owner:</strong> Frontend Dev
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Design leaderboard page (top 100)</li>
+<li>[ ] Show: rank, username, referrals, quality score</li>
+<li>[ ] Highlight current user's position</li>
+<li>[ ] Add period selector (all-time, week, month)</li>
+</ul>
+
+<h4>Task 4.3: Referral Dashboard ✅</h4>
+<strong>Owner:</strong> Frontend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Build referrer's personal dashboard</li>
+<li>[ ] Show:</li>
+</ul>
+  - My referral codes
+  - Total referrals (with funnel breakdown)
+  - Earned rewards
+  - My leaderboard rank
+<ul>
+<li>[ ] Add referral invitation sharing (copy link, social share)</li>
+</ul>
+
+<h4>Task 4.4: Analytics & Reporting ✅</h4>
+<strong>Owner:</strong> Data Engineer + Backend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Build funnel analytics queries</li>
+<li>[ ] Create admin dashboard for conversion metrics</li>
+<li>[ ] Integrate with PostHog (or existing analytics)</li>
+<li>[ ] Set up automated reports (daily email to team)</li>
+</ul>
+
+<h4>Task 4.5: Phase 2 Launch ✅</h4>
+<strong>Owner:</strong> Product + Marketing
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Generate 1,500 new codes</li>
+<li>[ ] Announce rewards program to Phase 1 users</li>
+<li>[ ] Launch leaderboard publicly</li>
+<li>[ ] Send onboarding emails to new invitees</li>
+</ul>
+
+<hr>
+
+<h2>Phase 3: FOMO Amplification (Weeks 5-8)</h2>
+
+<h3>Week 5-6: USDC Rewards & Social Proof</h3>
+
+<h4>Task 5.1: USDC Reward Distribution ✅</h4>
+<strong>Owner:</strong> Backend Dev + Smart Contract Dev
+<strong>Time:</strong> 5 days
+<ul>
+<li>[ ] Decide: Manual distribution or smart contract?</li>
+<li>[ ] If smart contract:</li>
+</ul>
+  - Write reward distribution contract
+  - Audit contract
+  - Deploy to testnet → mainnet
+<ul>
+<li>[ ] If manual:</li>
+</ul>
+  - Create admin UI for USDC payouts
+  - Implement approval workflow
+<ul>
+<li>[ ] Test payout flow with team wallets</li>
+</ul>
+
+<h4>Task 5.2: Top 10 Leaderboard Rewards ✅</h4>
+<strong>Owner:</strong> Product + Backend Dev
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Define USDC reward tiers (e.g., #1: $500, #2: $300, ..., #10: $50)</li>
+<li>[ ] Create weekly reward snapshot job</li>
+<li>[ ] Notify Top 10 winners</li>
+<li>[ ] Distribute USDC rewards</li>
+</ul>
+
+<h4>Task 5.3: AI Credits Boost ✅</h4>
+<strong>Owner:</strong> Backend Dev
+<strong>Time:</strong> 2 days
+<ul>
+<li>[ ] Increase daily AI credits for referrers</li>
+<li>[ ] Add tier system (e.g., 3+ referrals = +50 credits/day)</li>
+<li>[ ] Display credit boost on dashboard</li>
+</ul>
+
+<h4>Task 5.4: Social Proof & Badges ✅</h4>
+<strong>Owner:</strong> Frontend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Add "Top Referrer" badges to user profiles</li>
+<li>[ ] Display total referred users publicly</li>
+<li>[ ] Create social sharing cards ("I referred 50 users!")</li>
+</ul>
+
+<h3>Week 7-8: Final Push & Optimization</h3>
+
+<h4>Task 6.1: Expand to 3,000 Codes ✅</h4>
+<strong>Owner:</strong> Product
+<strong>Time:</strong> 1 day
+<ul>
+<li>[ ] Generate remaining codes</li>
+<li>[ ] Distribute to existing high-quality referrers</li>
+<li>[ ] Announce final wave</li>
+</ul>
+
+<h4>Task 6.2: Enhanced Anti-Sybil (ML-based) ✅</h4>
+<strong>Owner:</strong> Data Scientist + Backend Dev
+<strong>Time:</strong> 5 days
+<ul>
+<li>[ ] Collect training data from Phase 1-2</li>
+<li>[ ] Train clustering model for wallet/behavior similarity</li>
+<li>[ ] Implement time-to-action anomaly detection</li>
+<li>[ ] Deploy model to production</li>
+<li>[ ] Monitor false positive rate</li>
+</ul>
+
+<h4>Task 6.3: Retention Campaigns ✅</h4>
+<strong>Owner:</strong> Marketing + Backend Dev
+<strong>Time:</strong> 3 days
+<ul>
+<li>[ ] Set up email drip campaign for 7-day retention</li>
+<li>[ ] Send push notifications for inactive users</li>
+<li>[ ] Create re-engagement offers (e.g., bonus XP)</li>
+</ul>
+
+<h4>Task 6.4: Final Optimization ✅</h4>
+<strong>Owner:</strong> Full Team
+<strong>Time:</strong> 5 days
+<ul>
+<li>[ ] A/B test onboarding flow improvements</li>
+<li>[ ] Optimize honeypot questions based on detection rate</li>
+<li>[ ] Performance optimization (API response times)</li>
+<li>[ ] Fix bugs and edge cases</li>
+</ul>
+
+<hr>
+
+<h2>Resource Allocation</h2>
+
+<h3>Team Requirements</h3>
+
+<table>
+<thead><tr><th>Role</th><th>Phase 1</th><th>Phase 2</th><th>Phase 3</th><th>Total (Person-Days)</th></tr></thead><tbody>
+<tr><td>Backend Dev</td><td>15 days</td><td>10 days</td><td>7 days</td><td>32 days</td></tr>
+<tr><td>Frontend Dev</td><td>10 days</td><td>8 days</td><td>3 days</td><td>21 days</td></tr>
+<tr><td>Design</td><td>2 days</td><td>3 days</td><td>1 day</td><td>6 days</td></tr>
+<tr><td>Data Engineer</td><td>0 days</td><td>3 days</td><td>5 days</td><td>8 days</td></tr>
+<tr><td>QA</td><td>2 days</td><td>2 days</td><td>3 days</td><td>7 days</td></tr>
+<tr><td>Product</td><td>2 days</td><td>2 days</td><td>2 days</td><td>6 days</td></tr>
+</tbody></table>
+
+<p><strong>Total:</strong> ~80 person-days (~4 months with 2 devs)</p>
+
+<h3>Budget Estimate</h3>
+
+<table>
+<thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Third-party APIs (FingerprintJS, IP intelligence)</td><td>$200/month</td></tr>
+<tr><td>USDC reward pool (Phases 2-3)</td><td>$5,000 (Top 10 rewards)</td></tr>
+<tr><td>Infrastructure (DB, hosting)</td><td>$300/month</td></tr>
+<tr><td>Telegram bot hosting</td><td>$20/month</td></tr>
+<tr><td><strong>Total (3 months)</strong></td><td><strong>~$6,560</strong></td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>Risk Mitigation</h2>
+
+<h3>Technical Risks</h3>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Sybil farmers bypass detection</td><td>Start with manual review queue; iterate on detection logic</td></tr>
+<tr><td>Database performance issues</td><td>Implement caching layer; optimize queries; add indexes</td></tr>
+<tr><td>Third-party API downtime</td><td>Fallback to basic checks; queue requests for retry</td></tr>
+</tbody></table>
+
+<h3>Product Risks</h3>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Low activation rate</td><td>A/B test onboarding flow; reduce friction</td></tr>
+<tr><td>Low retention</td><td>Implement retention campaigns; add gamification</td></tr>
+<tr><td>Referrer abuse (spamming)</td><td>Enforce account age requirement; quality score weighting</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>Success Metrics (End of Phase 3)</h2>
+
+<table>
+<thead><tr><th>Metric</th><th>Target</th></tr></thead><tbody>
+<tr><td>Total invite codes distributed</td><td>5,000</td></tr>
+<tr><td>Activation rate (wallet + first action)</td><td>≥30%</td></tr>
+<tr><td>7-day retention rate</td><td>≥15%</td></tr>
+<tr><td>User LTV to referral cost ratio</td><td>>1.0</td></tr>
+<tr><td>Sybil detection rate</td><td><10%</td></tr>
+<tr><td>Feedback collection rate</td><td>≥90%</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>Post-Launch</h2>
+
+<h3>Ongoing Maintenance</h3>
+<ul>
+<li>Weekly leaderboard rewards distribution</li>
+<li>Monthly anti-sybil model retraining</li>
+<li>Continuous monitoring of funnel metrics</li>
+<li>Bug fixes and performance optimization</li>
+</ul>
+
+<h3>Future Enhancements</h3>
+<ul>
+<li>Referral tiers (bronze, silver, gold)</li>
+<li>Team referrals (group rewards)</li>
+<li>Seasonal campaigns</li>
+<li>NFT rewards for top referrers</li>
+</ul>
+
+<hr>
+
+<p><strong>Document Version:</strong> 1.0  
+<strong>Last Updated:</strong> 2026-03-06  
+<strong>Owner:</strong> DonutBot (Technical Planning)</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <p>D0 Referral Campaign • <a href="index.html">Back to Index</a></p>
+  </footer>
+</body>
+</html>

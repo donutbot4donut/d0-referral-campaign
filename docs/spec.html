@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Specification - D0 Referral Campaign</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">← D0 Referral</a>
+      <div class="nav-links">
+        <a href="executive-summary.html">Summary</a>
+        <a href="spec.html">Spec</a>
+        <a href="implementation.html">Plan</a>
+        <a href="quickstart.html">Start</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="doc-container">
+    <article class="doc-content">
+      <h1>D0 Referral Campaign - Technical Specification</h1>
+
+<h2>Overview</h2>
+Platform-native referral campaign designed to distribute 5,000 invite codes across 3 phases while minimizing sybil activity and ensuring full CRM attribution.
+
+<h2>Core Objectives</h2>
+<ul>
+<li>≥30% activation rate (wallet connected + first meaningful action)</li>
+<li>≥15% 7-day retention rate</li>
+<li>Positive User LTV to referral cost ratio</li>
+<li>90% of active users give feedback for future features or fixes</li>
+</ul>
+
+<hr>
+
+<h2>1. System Architecture</h2>
+
+<h3>1.1 Core Components</h3>
+
+<h4>Referral Code Management Service</h4>
+<ul>
+<li>Generate unique referral codes (10 uses per user)</li>
+<li>Track code usage and remaining uses</li>
+<li>Prevent regeneration if invitee doesn't meet minimum requirements</li>
+<li>URL structure: <code>donutbowser.ai/signup?ref=USER123</code></li>
+</ul>
+
+<h4>User Eligibility Service</h4>
+<ul>
+<li>Check account age (≥14 days)</li>
+<li>Verify wallet connection</li>
+<li>Verify X/Twitter connection</li>
+<li>Verify Telegram connection</li>
+<li>Track onboarding completion</li>
+<li>Monitor meaningful actions (trades, volume)</li>
+<li>Track 7-day balance maintenance</li>
+<li>Validate honey pot test results</li>
+</ul>
+
+<h4>Anti-Sybil Detection Engine</h4>
+<strong>Detection Layers:</strong>
+<ul>
+<li>Device fingerprinting (FingerprintJS or similar)</li>
+<li>IP clustering detection</li>
+<li>Wallet clustering analysis</li>
+<li>Funding source similarity detection</li>
+<li>Time-to-action anomaly monitoring</li>
+<li>Behavioral similarity scoring</li>
+<li>Honeypot question validation</li>
+<li>AI credit usage anomaly detection</li>
+</ul>
+
+<p><strong>Enforcement:</strong>
+<ul>
+<li>Flag suspicious accounts for review</li>
+<li>Freeze rewards pending validation</li>
+<li>Permanent ban for repeat offenders</li>
+</ul></p>
+
+<h4>Rewards & Incentive Service</h4>
+<strong>Referrer Rewards:</strong>
+<ul>
+<li>Platform XP/points</li>
+<li>Leaderboard ranking</li>
+<li>Exclusive DonutMon card skins</li>
+<li>Increased daily AI credits</li>
+<li>USDC rewards for Top 10</li>
+</ul>
+
+<p><strong>Progressive Unlock:</strong>
+<ul>
+<li>Signup stage: Rewards locked</li>
+<li>Activation stage: Rewards locked</li>
+<li>Retention stage (7-day active): Full eligibility</li>
+</ul></p>
+
+<h4>CRM & Attribution System</h4>
+<strong>Funnel Tracking:</strong>
+1. Referred Signup
+2. Wallet Connected
+3. First Action Completed
+4. Activated
+5. 7-Day Retained
+6. High-Value User (>1k volume)
+
+<p><strong>Analytics Dashboard:</strong>
+<ul>
+<li>Invite-to-activation conversion rate</li>
+<li>Activation-to-retention conversion rate</li>
+<li>Revenue per referred user</li>
+<li>User LTV</li>
+<li>Quality-weighted referrer ranking</li>
+<li>Sybil detection rate</li>
+</ul></p>
+
+<hr>
+
+<h2>2. Database Schema</h2>
+
+<h3><code>referral_codes</code></h3>
+<pre><code class="language-sql">CREATE TABLE referral_codes (
+  id UUID PRIMARY KEY,
+  code VARCHAR(20) UNIQUE NOT NULL,
+  referrer_user_id UUID NOT NULL REFERENCES users(id),
+  max_uses INT DEFAULT 10,
+  current_uses INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW(),
+  is_active BOOLEAN DEFAULT TRUE,
+  INDEX idx_code (code),
+  INDEX idx_referrer (referrer_user_id)
+);</code></pre>
+
+<h3><code>referrals</code></h3>
+<pre><code class="language-sql">CREATE TABLE referrals (
+  id UUID PRIMARY KEY,
+  referral_code_id UUID REFERENCES referral_codes(id),
+  referrer_user_id UUID REFERENCES users(id),
+  invitee_user_id UUID REFERENCES users(id),
+  
+  -- Attribution data
+  signup_timestamp TIMESTAMP,
+  wallet_address VARCHAR(64),
+  device_fingerprint_id VARCHAR(128),
+  ip_address INET,
+  ip_metadata JSONB,
+  twitter_link VARCHAR(255),
+  discord_handle VARCHAR(100),
+  telegram_handle VARCHAR(100),
+  
+  -- Funnel stages
+  wallet_connected_at TIMESTAMP,
+  first_action_at TIMESTAMP,
+  activated_at TIMESTAMP,
+  retained_7day_at TIMESTAMP,
+  high_value_at TIMESTAMP,
+  
+  -- Status
+  status VARCHAR(20) DEFAULT 'pending', -- pending, active, flagged, banned
+  
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  
+  INDEX idx_referrer (referrer_user_id),
+  INDEX idx_invitee (invitee_user_id),
+  INDEX idx_status (status)
+);</code></pre>
+
+<h3><code>anti_sybil_checks</code></h3>
+<pre><code class="language-sql">CREATE TABLE anti_sybil_checks (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  
+  -- Detection signals
+  device_fingerprint VARCHAR(128),
+  ip_cluster_id VARCHAR(64),
+  wallet_cluster_id VARCHAR(64),
+  funding_source_hash VARCHAR(64),
+  time_to_action_score FLOAT,
+  behavioral_similarity_score FLOAT,
+  honeypot_passed BOOLEAN,
+  ai_credit_anomaly_score FLOAT,
+  
+  -- Risk assessment
+  risk_score FLOAT,
+  risk_level VARCHAR(20), -- low, medium, high, critical
+  flagged_reasons JSONB,
+  
+  -- Resolution
+  reviewed BOOLEAN DEFAULT FALSE,
+  review_decision VARCHAR(20), -- approved, rejected, pending
+  reviewed_by UUID REFERENCES users(id),
+  reviewed_at TIMESTAMP,
+  
+  created_at TIMESTAMP DEFAULT NOW(),
+  
+  INDEX idx_user (user_id),
+  INDEX idx_risk_level (risk_level),
+  INDEX idx_reviewed (reviewed)
+);</code></pre>
+
+<h3><code>rewards</code></h3>
+<pre><code class="language-sql">CREATE TABLE rewards (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  referral_id UUID REFERENCES referrals(id),
+  
+  reward_type VARCHAR(50), -- xp, card_skin, ai_credits, usdc
+  reward_value JSONB,
+  
+  unlock_stage VARCHAR(20), -- signup, activation, retention
+  status VARCHAR(20) DEFAULT 'locked', -- locked, unlocked, claimed
+  
+  unlocked_at TIMESTAMP,
+  claimed_at TIMESTAMP,
+  
+  created_at TIMESTAMP DEFAULT NOW(),
+  
+  INDEX idx_user (user_id),
+  INDEX idx_status (status)
+);</code></pre>
+
+<h3><code>leaderboard</code></h3>
+<pre><code class="language-sql">CREATE TABLE leaderboard (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  
+  -- Metrics
+  total_referrals INT DEFAULT 0,
+  activated_referrals INT DEFAULT 0,
+  retained_referrals INT DEFAULT 0,
+  high_value_referrals INT DEFAULT 0,
+  
+  -- Quality score
+  quality_score FLOAT,
+  rank INT,
+  
+  -- Rewards
+  total_xp INT DEFAULT 0,
+  total_usdc DECIMAL(10,2) DEFAULT 0,
+  
+  last_updated TIMESTAMP DEFAULT NOW(),
+  
+  INDEX idx_rank (rank),
+  INDEX idx_quality_score (quality_score DESC)
+);</code></pre>
+
+<hr>
+
+<h2>3. API Endpoints</h2>
+
+<h3>Referral Code Management</h3>
+
+<h4><code>POST /api/referrals/generate</code></h4>
+Generate a new referral code for the current user
+<ul>
+<li><strong>Auth:</strong> Required</li>
+<li><strong>Eligibility Check:</strong> Account age ≥14 days, verified connections</li>
+<li><strong>Returns:</strong> <code>{ code, maxUses, currentUses, url }</code></li>
+</ul>
+
+<h4><code>GET /api/referrals/my-codes</code></h4>
+List all referral codes for current user
+<ul>
+<li><strong>Returns:</strong> Array of codes with usage stats</li>
+</ul>
+
+<h3>Signup & Onboarding</h3>
+
+<h4><code>POST /api/auth/signup</code></h4>
+Register new user via referral link
+<ul>
+<li><strong>Body:</strong> <code>{ email, password, referralCode, deviceFingerprint, ipData }</code></li>
+<li><strong>Flow:</strong></li>
+</ul>
+  1. Validate referral code
+  2. Create user account
+  3. Record attribution data
+  4. Trigger anti-sybil checks
+  5. Return signup token
+
+<h4><code>POST /api/onboarding/connect-wallet</code></h4>
+Connect and verify wallet
+<ul>
+<li><strong>Body:</strong> <code>{ walletAddress, signature }</code></li>
+<li><strong>Updates:</strong> referrals.wallet_connected_at</li>
+</ul>
+
+<h4><code>POST /api/onboarding/connect-twitter</code></h4>
+Connect X/Twitter account
+<ul>
+<li><strong>OAuth Flow</strong></li>
+<li><strong>Updates:</strong> referrals.twitter_link</li>
+</ul>
+
+<h4><code>POST /api/onboarding/connect-telegram</code></h4>
+Connect Telegram account
+<ul>
+<li><strong>Bot Integration</strong></li>
+<li><strong>Updates:</strong> referrals.telegram_handle</li>
+</ul>
+
+<h4><code>POST /api/onboarding/honeypot-survey</code></h4>
+Complete anti-sybil survey through TG bot
+<ul>
+<li><strong>Body:</strong> <code>{ answers }</code></li>
+<li><strong>Validation:</strong> Check for honeypot failures</li>
+<li><strong>Updates:</strong> anti_sybil_checks.honeypot_passed</li>
+</ul>
+
+<h3>Anti-Sybil</h3>
+
+<h4><code>POST /api/sybil/analyze</code></h4>
+Run sybil detection on a user
+<ul>
+<li><strong>Triggers:</strong> Signup, first deposit, suspicious activity</li>
+<li><strong>Returns:</strong> <code>{ riskScore, riskLevel, flaggedReasons }</code></li>
+</ul>
+
+<h4><code>GET /api/admin/flagged-users</code></h4>
+List users flagged for sybil review
+<ul>
+<li><strong>Auth:</strong> Admin only</li>
+<li><strong>Filters:</strong> riskLevel, reviewStatus</li>
+</ul>
+
+<h4><code>POST /api/admin/review-user/:userId</code></h4>
+Manual review decision
+<ul>
+<li><strong>Body:</strong> <code>{ decision: 'approved' | 'rejected', notes }</code></li>
+</ul>
+
+<h3>Rewards & Leaderboard</h3>
+
+<h4><code>GET /api/rewards/my-rewards</code></h4>
+Get current user's rewards
+<ul>
+<li><strong>Returns:</strong> Array of rewards with status</li>
+</ul>
+
+<h4><code>POST /api/rewards/claim/:rewardId</code></h4>
+Claim an unlocked reward
+
+<h4><code>GET /api/leaderboard</code></h4>
+Get referral leaderboard
+<ul>
+<li><strong>Params:</strong> <code>{ limit, offset, period }</code></li>
+<li><strong>Returns:</strong> Top referrers by quality score</li>
+</ul>
+
+<h3>Analytics</h3>
+
+<h4><code>GET /api/analytics/funnel</code></h4>
+Get referral funnel metrics
+<ul>
+<li><strong>Auth:</strong> Admin only</li>
+<li><strong>Returns:</strong> Conversion rates at each stage</li>
+</ul>
+
+<h4><code>GET /api/analytics/referrer/:userId</code></h4>
+Get detailed stats for a specific referrer
+<ul>
+<li><strong>Returns:</strong> Conversion metrics, reward earnings</li>
+</ul>
+
+<hr>
+
+<h2>4. Invitee Onboarding Flow</h2>
+
+<h3>Frontend UX Flow</h3>
+
+<p>1. <strong>Landing Page</strong> (<code>/signup?ref=USER123</code>)
+   - Show referrer's name/avatar (if public)
+   - Highlight benefits: "Join via invite from @referrer"
+   - Signup form</p>
+
+<p>2. <strong>Account Creation</strong>
+   - Email + password
+   - Capture device fingerprint (client-side)
+   - Submit with referral code</p>
+
+<p>3. <strong>Wallet Connection</strong>
+   - Connect wallet (MetaMask, WalletConnect, etc.)
+   - Sign verification message
+   - Progress: Step 1/6 completed</p>
+
+<p>4. <strong>Anti-Sybil Survey (TG Bot)</strong>
+   - Redirect to Telegram bot
+   - Complete survey with honeypot questions
+   - Bot validates and marks completion</p>
+
+<p>5. <strong>Social Connections</strong>
+   - Connect Twitter/X (OAuth)
+   - Connect Discord (optional)
+   - Progress: Step 3/6 completed</p>
+
+<p>6. <strong>Initial Deposit</strong>
+   - Minimum: $10-50
+   - Show deposit address
+   - Wait for confirmation</p>
+
+<p>7. <strong>First Meaningful Action</strong>
+   - Execute first trade
+   - Or: Deposit reaches $Y volume threshold
+   - Progress: Activation complete!</p>
+
+<p>8. <strong>Retention Window</strong>
+   - Maintain activity over 7 days
+   - Daily reminder emails/notifications
+   - Unlock rewards after 7-day retention</p>
+
+<hr>
+
+<h2>5. Phased Rollout Plan</h2>
+
+<h3>Phase 1: 500 Codes (Controlled Test)</h3>
+<strong>Timeline:</strong> Weeks 1-2
+<strong>Goals:</strong>
+<ul>
+<li>Validate anti-sybil system</li>
+<li>Measure baseline activation metrics</li>
+<li>KOL first push</li>
+</ul>
+
+<p><strong>Features:</strong>
+<ul>
+<li>Basic referral code generation</li>
+<li>Attribution tracking</li>
+<li>Sybil detection (no rewards yet)</li>
+</ul></p>
+
+<p><strong>Success Metrics:</strong>
+<ul>
+<li><5% sybil detection rate</li>
+<li>≥20% activation rate</li>
+</ul></p>
+
+<h3>Phase 2: 1,500 Codes</h3>
+<strong>Timeline:</strong> Weeks 3-4
+<strong>Goals:</strong>
+<ul>
+<li>Introduce rewards system</li>
+<li>Launch leaderboard</li>
+<li>Expand to 1,500 users through first 500 users</li>
+</ul>
+
+<p><strong>New Features:</strong>
+<ul>
+<li>XP/points system</li>
+<li>Leaderboard (public)</li>
+<li>Exclusive DonutMon card skins</li>
+</ul></p>
+
+<p><strong>Success Metrics:</strong>
+<ul>
+<li>≥25% activation rate</li>
+<li>≥10% 7-day retention</li>
+</ul></p>
+
+<h3>Phase 3: 3,000 Codes</h3>
+<strong>Timeline:</strong> Weeks 5-8
+<strong>Goals:</strong>
+<ul>
+<li>Amplify rewards for FOMO</li>
+<li>Expand to 3,000 users</li>
+<li>Integrate with product launch</li>
+</ul>
+
+<p><strong>New Features:</strong>
+<ul>
+<li>USDC rewards for Top 10</li>
+<li>Increased AI credits</li>
+<li>Social proof badges</li>
+</ul></p>
+
+<p><strong>Success Metrics:</strong>
+<ul>
+<li>≥30% activation rate</li>
+<li>≥15% 7-day retention</li>
+<li>Positive User LTV to cost ratio</li>
+</ul></p>
+
+<hr>
+
+<h2>6. Technical Integration Points</h2>
+
+<h3>Existing Systems</h3>
+
+<p>1. <strong>User Authentication</strong>
+   - Integrate with existing auth system
+   - Add referral_code field to signup</p>
+
+<p>2. <strong>Wallet Service</strong>
+   - Use existing wallet connection flow
+   - Add callback to update referrals.wallet_connected_at</p>
+
+<p>3. <strong>Trading Engine</strong>
+   - Hook into trade execution
+   - Track first meaningful action</p>
+
+<p>4. <strong>Notification Service</strong>
+   - Email templates for each funnel stage
+   - Push notifications for retention</p>
+
+<p>5. <strong>Analytics Platform</strong>
+   - Send events to existing analytics (PostHog?)
+   - Custom referral funnel dashboard</p>
+
+<h3>New Services Needed</h3>
+
+<p>1. <strong>Anti-Sybil Engine</strong>
+   - Device fingerprinting library (FingerprintJS)
+   - IP intelligence API (IPQualityScore, MaxMind)
+   - Custom clustering algorithms
+   - Honeypot question bank</p>
+
+<p>2. <strong>Telegram Bot</strong>
+   - Handle onboarding survey
+   - Validate honeypot answers
+   - Send completion webhook to backend</p>
+
+<p>3. <strong>Rewards Service</strong>
+   - Track reward eligibility
+   - Handle unlocking logic
+   - Distribute USDC (smart contract or manual)</p>
+
+<hr>
+
+<h2>7. Security Considerations</h2>
+
+<h3>Rate Limiting</h3>
+<ul>
+<li>Referral code generation: 1 per user per campaign</li>
+<li>Signup attempts: 5 per IP per hour</li>
+<li>Wallet connections: 3 per device per day</li>
+</ul>
+
+<h3>Data Privacy</h3>
+<ul>
+<li>GDPR compliance for EU users</li>
+<li>Anonymize IP addresses in analytics</li>
+<li>Allow users to request data deletion</li>
+</ul>
+
+<h3>Fraud Prevention</h3>
+<ul>
+<li>Blacklist known sybil wallet addresses</li>
+<li>Monitor for coordinated attack patterns</li>
+<li>Implement manual review queue for high-risk cases</li>
+</ul>
+
+<hr>
+
+<h2>8. Monitoring & Alerts</h2>
+
+<h3>Key Metrics Dashboard</h3>
+<ul>
+<li>Real-time referral signup rate</li>
+<li>Funnel conversion rates</li>
+<li>Sybil detection rate</li>
+<li>Reward claim rate</li>
+<li>Top referrers</li>
+</ul>
+
+<h3>Alerts</h3>
+<ul>
+<li>Spike in signup rate (potential bot attack)</li>
+<li>High sybil detection rate in cohort</li>
+<li>Drop in activation rate</li>
+<li>Unusual wallet clustering patterns</li>
+</ul>
+
+<hr>
+
+<h2>9. Next Steps</h2>
+
+<h3>Immediate Actions</h3>
+1. Set up database schema
+2. Implement referral code generation API
+3. Build signup flow with referral tracking
+4. Integrate device fingerprinting
+5. Create Telegram bot for survey
+
+<h3>Phase 1 Preparation (Week 1)</h3>
+<ul>
+<li>Deploy basic referral system</li>
+<li>Test with internal team</li>
+<li>Generate first 500 codes for KOLs</li>
+<li>Set up monitoring dashboard</li>
+</ul>
+
+<h3>Phase 2 Preparation (Week 3)</h3>
+<ul>
+<li>Build rewards service</li>
+<li>Implement leaderboard</li>
+<li>Design DonutMon card skins</li>
+<li>Launch public campaign</li>
+</ul>
+
+<hr>
+
+<h2>10. Open Questions</h2>
+
+<p>1. <strong>Honeypot Questions:</strong> What specific questions should the TG bot ask?
+2. <strong>Minimum Deposit Amount:</strong> $10, $25, or $50?
+3. <strong>Meaningful Action Definition:</strong> First trade? Minimum volume ($100, $500)?
+4. <strong>USDC Reward Pool:</strong> Total budget for Top 10 rewards?
+5. <strong>Wallet Verification:</strong> On-chain proof or signature-based?
+6. <strong>Integration with D0 Project:</strong> Is this part of D0 or separate platform?</p>
+
+<hr>
+
+<p><strong>Document Version:</strong> 1.0  
+<strong>Last Updated:</strong> 2026-03-06  
+<strong>Owner:</strong> Javier (Product)</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <p>D0 Referral Campaign • <a href="index.html">Back to Index</a></p>
+  </footer>
+</body>
+</html>

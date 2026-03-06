@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D0 Referral Campaign - Documentation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 20px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Cards */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+
+    .doc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .doc-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+    }
+
+    .doc-card-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .doc-card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .doc-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .doc-card-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* Timeline */
+    .timeline {
+      margin: 80px 0;
+    }
+
+    .timeline h2 {
+      text-align: center;
+      font-size: 36px;
+      margin-bottom: 48px;
+    }
+
+    .timeline-items {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      padding-bottom: 24px;
+    }
+
+    .timeline-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      min-width: 280px;
+    }
+
+    .timeline-phase {
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .timeline-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .timeline-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .timeline-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Quick Links */
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .quick-link {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .quick-link:hover {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.05);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-muted);
+      font-size: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 36px;
+      }
+
+      .stat-value {
+        font-size: 32px;
+      }
+
+      .docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <h1>D0 Referral Campaign</h1>
+      <p>Platform-native referral system with anti-sybil protection and tiered rewards</p>
+      
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value">5,000</span>
+          <span class="stat-label">Invite Codes</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">30%</span>
+          <span class="stat-label">Target Activation</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">8</span>
+          <span class="stat-label">Weeks Timeline</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">$6.5k</span>
+          <span class="stat-label">Total Budget</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links">
+      <a href="executive-summary.html" class="quick-link">📊 Executive Summary</a>
+      <a href="spec.html" class="quick-link">🔧 Technical Spec</a>
+      <a href="implementation.html" class="quick-link">📅 Implementation Plan</a>
+      <a href="quickstart.html" class="quick-link">🚀 Quick Start</a>
+    </div>
+
+    <!-- Documentation Cards -->
+    <div class="docs-grid" style="margin-top: 80px;">
+      <a href="executive-summary.html" class="doc-card">
+        <span class="doc-card-icon">📊</span>
+        <h3>Executive Summary</h3>
+        <p>High-level overview with budget, timeline, ROI, and success metrics</p>
+        <div class="doc-card-meta">
+          <span class="tag">Stakeholders</span>
+          <span class="tag">7 min read</span>
+        </div>
+      </a>
+
+      <a href="spec.html" class="doc-card">
+        <span class="doc-card-icon">🔧</span>
+        <h3>Technical Specification</h3>
+        <p>Complete architecture, database schema, API endpoints, and integrations</p>
+        <div class="doc-card-meta">
+          <span class="tag">Engineers</span>
+          <span class="tag">30 min read</span>
+        </div>
+      </a>
+
+      <a href="implementation.html" class="doc-card">
+        <span class="doc-card-icon">📅</span>
+        <h3>Implementation Plan</h3>
+        <p>Phased task breakdown, resource allocation, timelines, and risk mitigation</p>
+        <div class="doc-card-meta">
+          <span class="tag">Managers</span>
+          <span class="tag">20 min read</span>
+        </div>
+      </a>
+
+      <a href="quickstart.html" class="doc-card">
+        <span class="doc-card-icon">🚀</span>
+        <h3>Quick Start Guide</h3>
+        <p>Step-by-step setup for local development environment</p>
+        <div class="doc-card-meta">
+          <span class="tag">Developers</span>
+          <span class="tag">15 min setup</span>
+        </div>
+      </a>
+
+      <a href="examples.html" class="doc-card">
+        <span class="doc-card-icon">💻</span>
+        <h3>Code Examples</h3>
+        <p>Sample services: referral codes, anti-sybil detection, rewards</p>
+        <div class="doc-card-meta">
+          <span class="tag">Code</span>
+          <span class="tag">Reference</span>
+        </div>
+      </a>
+
+      <a href="schema.html" class="doc-card">
+        <span class="doc-card-icon">🗄️</span>
+        <h3>Database Schema</h3>
+        <p>SQL migrations for referral tables, indexes, and analytics views</p>
+        <div class="doc-card-meta">
+          <span class="tag">Database</span>
+          <span class="tag">SQL</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline">
+      <h2>📅 Phased Rollout</h2>
+      <div class="timeline-items">
+        <div class="timeline-item">
+          <div class="timeline-phase">PHASE 1 • Weeks 1-2</div>
+          <div class="timeline-title">Foundation</div>
+          <div class="timeline-desc">Core referral system, anti-sybil detection, KOL testing</div>
+          <div class="timeline-meta">✅ 500 codes • No rewards yet</div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-phase">PHASE 2 • Weeks 3-4</div>
+          <div class="timeline-title">Rewards Launch</div>
+          <div class="timeline-desc">XP/points, leaderboard, exclusive card skins</div>
+          <div class="timeline-meta">🎁 1,500 codes • Gamification</div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-phase">PHASE 3 • Weeks 5-8</div>
+          <div class="timeline-title">FOMO Amplification</div>
+          <div class="timeline-desc">USDC rewards, social proof, product launch integration</div>
+          <div class="timeline-meta">💰 3,000 codes • Top 10 USDC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>D0 Referral Campaign • Prepared by DonutBot • 2026-03-06</p>
+  </footer>
+</body>
+</html>

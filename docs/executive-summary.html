@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Summary - D0 Referral Campaign</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">← D0 Referral</a>
+      <div class="nav-links">
+        <a href="executive-summary.html">Summary</a>
+        <a href="spec.html">Spec</a>
+        <a href="implementation.html">Plan</a>
+        <a href="quickstart.html">Start</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="doc-container">
+    <article class="doc-content">
+      <h1>D0 Referral Campaign - Executive Summary</h1>
+
+<h2>🎯 Mission</h2>
+Launch a controlled, platform-native referral program to distribute 5,000 invite codes that convert into verified, high-quality users while preventing sybil attacks.
+
+<h2>📊 Success Metrics</h2>
+
+<table>
+<thead><tr><th>Metric</th><th>Target</th><th>Industry Benchmark</th></tr></thead><tbody>
+<tr><td>Activation Rate</td><td>≥30%</td><td>15-25%</td></tr>
+<tr><td>7-Day Retention</td><td>≥15%</td><td>10-15%</td></tr>
+<tr><td>User LTV / Cost</td><td>Positive</td><td>>1.2x</td></tr>
+<tr><td>Sybil Detection Rate</td><td><10%</td><td>5-15%</td></tr>
+<tr><td>Feedback Collection</td><td>≥90%</td><td>60-70%</td></tr>
+</tbody></table>
+
+<h2>💰 Budget</h2>
+
+<table>
+<thead><tr><th>Category</th><th>Amount</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Development</td><td>~80 person-days</td><td>2 devs × 2 months</td></tr>
+<tr><td>USDC Reward Pool</td><td>$5,000</td><td>Top 10 referrers (Phase 3)</td></tr>
+<tr><td>Third-party APIs</td><td>$600</td><td>FingerprintJS, IP intelligence (3 months)</td></tr>
+<tr><td>Infrastructure</td><td>$900</td><td>Database, hosting (3 months)</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>$6,500</strong></td><td>Excluding development salaries</td></tr>
+</tbody></table>
+
+<h2>🚀 Phased Rollout (8 Weeks)</h2>
+
+<h3>Phase 1: Foundation (Weeks 1-2)</h3>
+<strong>Goal:</strong> Validate anti-sybil system with KOLs  
+<strong>Codes:</strong> 500  
+<strong>Focus:</strong> Baseline metrics, fraud detection tuning  
+<strong>Rewards:</strong> None (testing phase)
+
+<h3>Phase 2: Rewards Launch (Weeks 3-4)</h3>
+<strong>Goal:</strong> Introduce incentives, scale to 1,500 users  
+<strong>Codes:</strong> 1,500 (1,000 new)  
+<strong>Focus:</strong> XP/points, leaderboard, exclusive card skins  
+<strong>Rewards:</strong> Platform XP, DonutMon skins, daily AI credit boost
+
+<h3>Phase 3: FOMO Amplification (Weeks 5-8)</h3>
+<strong>Goal:</strong> Maximize growth with USDC rewards  
+<strong>Codes:</strong> 3,000 (1,500 new)  
+<strong>Focus:</strong> Top 10 USDC payouts, social proof, product launch integration  
+<strong>Rewards:</strong> USDC ($500 #1, $300 #2, ..., $50 #10), badges, amplified AI credits
+
+<h2>🛡️ Anti-Sybil Architecture</h2>
+
+<p><strong>Multi-layer detection prevents farming:</strong>
+1. Device fingerprinting (FingerprintJS)
+2. IP clustering detection (MaxMind/IPQualityScore)
+3. Wallet clustering analysis (on-chain)
+4. Funding source similarity detection
+5. Time-to-action anomaly monitoring (bot detection)
+6. Behavioral similarity scoring (ML-based)
+7. Honeypot survey questions (Telegram bot)
+8. AI credit usage anomaly detection</p>
+
+<p><strong>Enforcement:</strong>
+<ul>
+<li>Flagged accounts → manual review queue</li>
+<li>Rewards frozen until approval</li>
+<li>Repeat offenders permanently banned</li>
+</ul></p>
+
+<p><strong>Risk Mitigation:</strong>
+<ul>
+<li>Start with manual review in Phase 1</li>
+<li>Iterate detection algorithms based on attack patterns</li>
+<li>Implement progressive unlock (rewards only after 7-day retention)</li>
+</ul></p>
+
+<h2>📈 Growth Funnel</h2>
+
+<pre><code class="language-">5,000 Invite Codes
+    ↓
+1,500 Signups (30% conversion)
+    ↓
+1,125 Wallets Connected (75% of signups)
+    ↓
+900 Activated (60% complete first action)
+    ↓
+675 Retained 7-day (75% retention)
+    ↓
+135 High-Value Users (20% reach $1k+ volume)</code></pre>
+
+<p><strong>Expected CAC:</strong> $4.33 per activated user ($6,500 / 1,500 signups)  
+<strong>If LTV > $20:</strong> ROI = 4.6x</p>
+
+<h2>🎁 Incentive Structure</h2>
+
+<h3>Referrer Rewards</h3>
+<table>
+<thead><tr><th>Tier</th><th>Requirement</th><th>Reward</th></tr></thead><tbody>
+<tr><td>Bronze</td><td>1-2 activated referrals</td><td>+10 XP, +25 AI credits/day</td></tr>
+<tr><td>Silver</td><td>3-9 activated referrals</td><td>+50 XP, +50 AI credits/day, 1 exclusive card skin</td></tr>
+<tr><td>Gold</td><td>10+ activated referrals</td><td>+100 XP, +100 AI credits/day, 3 exclusive card skins</td></tr>
+<tr><td>Top 10</td><td>Leaderboard ranking</td><td>USDC rewards (#1: $500, #2: $300, ..., #10: $50)</td></tr>
+</tbody></table>
+
+<h3>Progressive Unlock</h3>
+<ul>
+<li><strong>Signup stage:</strong> Rewards locked</li>
+<li><strong>Activation stage:</strong> Rewards locked</li>
+<li><strong>Retention stage (7-day active):</strong> Full eligibility to claim rewards</li>
+</ul>
+
+<p><em>This prevents churn farming and incentivizes long-term quality over vanity metrics.</em></p>
+
+<h2>🔑 Key Features</h2>
+
+<h3>For Referrers</h3>
+<ul>
+<li>Generate unique invite codes (10 uses each)</li>
+<li>Real-time dashboard (funnel breakdown, rewards earned)</li>
+<li>Public leaderboard (quality-weighted ranking)</li>
+<li>Social sharing tools (copy link, Twitter/Discord share)</li>
+</ul>
+
+<h3>For Invitees</h3>
+<ul>
+<li>Streamlined onboarding (7 steps, <5 minutes)</li>
+<li>Progress tracker (visual checklist)</li>
+<li>Telegram bot survey (gamified anti-sybil check)</li>
+<li>Social connections (Twitter, Discord, TG)</li>
+<li>Reward notifications (email + push)</li>
+</ul>
+
+<h3>For Admins</h3>
+<ul>
+<li>CRM funnel analytics (conversion rates at each stage)</li>
+<li>Sybil detection dashboard (flagged users, risk scores)</li>
+<li>Manual review queue (approve/reject with notes)</li>
+<li>Automated reports (daily email with key metrics)</li>
+</ul>
+
+<h2>🏁 Technical Deliverables</h2>
+
+<p>1. <strong>Backend API</strong> (Node.js/TypeScript, PostgreSQL)
+   - Referral code generation & validation
+   - Anti-sybil detection engine
+   - Rewards service (XP, card skins, AI credits)
+   - CRM attribution tracking
+   - Leaderboard ranking algorithm</p>
+
+<p>2. <strong>Frontend</strong> (React/Next.js)
+   - Signup flow with referral tracking
+   - Onboarding checklist UI
+   - Referral dashboard
+   - Leaderboard page</p>
+
+<p>3. <strong>Telegram Bot</strong> (Node.js)
+   - Anti-sybil survey with honeypot questions
+   - Completion webhook to backend</p>
+
+<p>4. <strong>Analytics</strong> (PostHog integration)
+   - Funnel tracking
+   - Cohort analysis
+   - Referrer quality score reports</p>
+
+<h2>📅 Timeline</h2>
+
+<table>
+<thead><tr><th>Week</th><th>Focus</th><th>Deliverables</th></tr></thead><tbody>
+<tr><td>1</td><td>Backend core</td><td>Database, referral code service, signup flow</td></tr>
+<tr><td>2</td><td>Anti-sybil</td><td>Device fingerprinting, IP clustering, TG bot</td></tr>
+<tr><td>3</td><td>Rewards</td><td>XP system, card skins, progressive unlock</td></tr>
+<tr><td>4</td><td>Leaderboard</td><td>Quality scoring, rankings, referral dashboard</td></tr>
+<tr><td>5-6</td><td>USDC rewards</td><td>Smart contract or manual distribution, Top 10</td></tr>
+<tr><td>7-8</td><td>Optimization</td><td>A/B testing, retention campaigns, bug fixes</td></tr>
+</tbody></table>
+
+<h2>🚧 Risks & Mitigations</h2>
+
+<table>
+<thead><tr><th>Risk</th><th>Probability</th><th>Impact</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Sybil farmers bypass detection</td><td>Medium</td><td>High</td><td>Start with manual review; iterate on detection</td></tr>
+<tr><td>Low activation rate (<20%)</td><td>Low</td><td>Medium</td><td>A/B test onboarding; reduce friction</td></tr>
+<tr><td>Low retention (<10%)</td><td>Medium</td><td>High</td><td>Email drip campaigns; gamification</td></tr>
+<tr><td>USDC smart contract bug</td><td>Low</td><td>Critical</td><td>Audit contract; test on testnet first</td></tr>
+<tr><td>Database performance issues</td><td>Low</td><td>Medium</td><td>Caching layer; query optimization</td></tr>
+</tbody></table>
+
+<h2>🎯 Why This Will Work</h2>
+
+<p>1. <strong>Quality-weighted scoring</strong> incentivizes genuine referrals over spam
+2. <strong>Progressive unlock</strong> prevents churn farming (rewards only after 7-day retention)
+3. <strong>Multi-layer anti-sybil</strong> makes farming economically unfeasible
+4. <strong>Phased rollout</strong> allows iteration on detection algorithms before scaling
+5. <strong>USDC rewards</strong> create strong FOMO for product launch</p>
+
+<h2>📞 Next Steps</h2>
+
+<p>1. <strong>Immediate (Week 0):</strong> 
+   - Review this proposal with team
+   - Assign dev resources (2 backend, 1 frontend)
+   - Set up dev environment (database, APIs)</p>
+
+<p>2. <strong>Week 1:</strong> 
+   - Kickoff meeting
+   - Database schema finalized
+   - Start backend development</p>
+
+<p>3. <strong>Week 2:</strong> 
+   - Complete Phase 1 core features
+   - Internal testing with team
+   - Generate 500 codes for KOLs</p>
+
+<p>4. <strong>Week 3:</strong> 
+   - Launch Phase 1 (500 codes to KOLs)
+   - Monitor metrics daily
+   - Adjust anti-sybil thresholds based on data</p>
+
+<h2>🏆 Expected Outcomes (End of Phase 3)</h2>
+
+<ul>
+<li><strong>1,500 verified, active users</strong> (30% activation)</li>
+<li><strong>675 retained users</strong> (15% 7-day retention)</li>
+<li><strong>135 high-value traders</strong> ($1k+ volume)</li>
+<li><strong><10% sybil detection rate</strong> (minimal fraud)</li>
+<li><strong>Rich analytics dataset</strong> for future campaigns</li>
+<li><strong>Validated referral playbook</strong> (reusable for future growth)</li>
+</ul>
+
+<hr>
+
+<p><strong>Prepared by:</strong> DonutBot (Technical Planning)  
+<strong>Date:</strong> 2026-03-06  
+<strong>Version:</strong> 1.0  
+<strong>Owner:</strong> Javier (Product Lead)</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <p>D0 Referral Campaign • <a href="index.html">Back to Index</a></p>
+  </footer>
+</body>
+</html>

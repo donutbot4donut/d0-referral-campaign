@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>README - D0 Referral Campaign</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">← D0 Referral</a>
+      <div class="nav-links">
+        <a href="executive-summary.html">Summary</a>
+        <a href="spec.html">Spec</a>
+        <a href="implementation.html">Plan</a>
+        <a href="quickstart.html">Start</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="doc-container">
+    <article class="doc-content">
+      <h1>D0 Referral Campaign</h1>
+
+<p>A platform-native referral system designed to distribute 5,000 invite codes with anti-sybil protection, tiered rewards, and full CRM attribution.</p>
+
+<h2>📋 Documentation</h2>
+
+<ul>
+<li><strong><a href="./SPEC.md">Technical Specification</a></strong> - Complete system architecture, database schema, and API design</li>
+<li><strong><a href="./IMPLEMENTATION_PLAN.md">Implementation Plan</a></strong> - Phased rollout, task breakdown, and resource allocation</li>
+<li><strong><a href="./API.md">API Documentation</a></strong> - Endpoint specifications and examples <em>(coming soon)</em></li>
+<li><strong><a href="./DEPLOYMENT.md">Deployment Guide</a></strong> - Setup and deployment instructions <em>(coming soon)</em></li>
+</ul>
+
+<h2>🎯 Objectives</h2>
+
+<ul>
+<li>Distribute 5,000 invite codes across 3 phases (500 → 1,500 → 3,000)</li>
+<li>Achieve ≥30% activation rate (wallet connected + first action)</li>
+<li>Achieve ≥15% 7-day retention rate</li>
+<li>Minimize sybil activity with multi-layer detection</li>
+<li>Ensure full CRM attribution and analytics</li>
+</ul>
+
+<h2>🏗️ Architecture</h2>
+
+<h3>Core Components</h3>
+
+<p>1. <strong>Referral Code Management</strong> - Generate and track unique invite codes
+2. <strong>User Eligibility Service</strong> - Verify account requirements (age, connections, activity)
+3. <strong>Anti-Sybil Detection Engine</strong> - Multi-layer fraud prevention (device fingerprinting, IP clustering, wallet analysis)
+4. <strong>Rewards & Incentive Service</strong> - Progressive unlock model with XP, USDC, card skins, AI credits
+5. <strong>CRM & Attribution System</strong> - Track funnel stages and analytics</p>
+
+<h3>Tech Stack</h3>
+
+<ul>
+<li><strong>Backend:</strong> Node.js/TypeScript, Express, PostgreSQL</li>
+<li><strong>Frontend:</strong> React, TypeScript, TailwindCSS</li>
+<li><strong>Telegram Bot:</strong> Node.js, node-telegram-bot-api</li>
+<li><strong>Anti-Sybil:</strong> FingerprintJS, IPQualityScore/MaxMind</li>
+<li><strong>Analytics:</strong> PostHog (or existing platform)</li>
+<li><strong>Blockchain:</strong> Smart contract for USDC distribution (TBD)</li>
+</ul>
+
+<h2>🚀 Phased Rollout</h2>
+
+<h3>Phase 1: 500 Codes (Weeks 1-2)</h3>
+<ul>
+<li>Controlled test with KOLs</li>
+<li>Validate anti-sybil system</li>
+<li>No rewards yet (focus on baseline metrics)</li>
+</ul>
+
+<h3>Phase 2: 1,500 Codes (Weeks 3-4)</h3>
+<ul>
+<li>Introduce XP/points and leaderboard</li>
+<li>Launch exclusive DonutMon card skins</li>
+<li>Expand through existing users</li>
+</ul>
+
+<h3>Phase 3: 3,000 Codes (Weeks 5-8)</h3>
+<ul>
+<li>USDC rewards for Top 10 referrers</li>
+<li>AI credits boost</li>
+<li>FOMO amplification for product launch</li>
+</ul>
+
+<h2>🛡️ Anti-Sybil Architecture</h2>
+
+<h3>Detection Layers</h3>
+<ul>
+<li>Device fingerprinting</li>
+<li>IP clustering detection</li>
+<li>Wallet clustering analysis</li>
+<li>Funding source similarity detection</li>
+<li>Time-to-action anomaly monitoring</li>
+<li>Behavioral similarity scoring</li>
+<li>Honeypot question validation (via TG bot)</li>
+<li>AI credit usage anomaly detection</li>
+</ul>
+
+<h3>Enforcement</h3>
+<ul>
+<li>Flagged accounts → manual review queue</li>
+<li>Rewards frozen until validation</li>
+<li>Permanent ban for repeat offenders</li>
+</ul>
+
+<h2>📊 Funnel Stages</h2>
+
+<p>1. <strong>Referred Signup</strong> - User signs up via referral link
+2. <strong>Wallet Connected</strong> - Verified wallet connection
+3. <strong>First Action Completed</strong> - Minimum deposit + trade or volume
+4. <strong>Activated</strong> - Completed onboarding + passed anti-sybil checks
+5. <strong>7-Day Retained</strong> - Active at least once every 7 days
+6. <strong>High-Value User</strong> - Trading volume >$1k</p>
+
+<h2>🎁 Rewards</h2>
+
+<h3>Referrer Rewards</h3>
+<ul>
+<li>Platform XP/points + Leaderboard ranking</li>
+<li>Exclusive DonutMon card skins</li>
+<li>Increased daily AI credits</li>
+<li>USDC rewards for Top 10</li>
+</ul>
+
+<h3>Progressive Unlock Model</h3>
+<table>
+<thead><tr><th>Stage</th><th>Reward Status</th></tr></thead><tbody>
+<tr><td>Signup</td><td>Locked</td></tr>
+<tr><td>Activation</td><td>Locked</td></tr>
+<tr><td>Retention (7-day active)</td><td>Full eligibility</td></tr>
+</tbody></table>
+
+<h2>📈 Success Metrics</h2>
+
+<table>
+<thead><tr><th>Metric</th><th>Target</th></tr></thead><tbody>
+<tr><td>Activation rate</td><td>≥30%</td></tr>
+<tr><td>7-day retention rate</td><td>≥15%</td></tr>
+<tr><td>User LTV / cost ratio</td><td>Positive</td></tr>
+<tr><td>Sybil detection rate</td><td><10%</td></tr>
+<tr><td>Feedback collection</td><td>≥90%</td></tr>
+</tbody></table>
+
+<h2>🔧 Development Setup</h2>
+
+<p><em>(Coming soon - setup instructions for local development)</em></p>
+
+<h2>📝 API Endpoints</h2>
+
+<h3>Referral Management</h3>
+<ul>
+<li><code>POST /api/referrals/generate</code> - Generate referral code</li>
+<li><code>GET /api/referrals/my-codes</code> - List my codes</li>
+<li><code>GET /api/referrals/validate/:code</code> - Validate code</li>
+</ul>
+
+<h3>Onboarding</h3>
+<ul>
+<li><code>POST /api/auth/signup</code> - Register with referral</li>
+<li><code>POST /api/onboarding/connect-wallet</code> - Connect wallet</li>
+<li><code>POST /api/onboarding/connect-twitter</code> - Connect Twitter</li>
+<li><code>POST /api/onboarding/connect-telegram</code> - Connect Telegram</li>
+<li><code>POST /api/onboarding/honeypot-survey</code> - Complete survey</li>
+</ul>
+
+<h3>Rewards</h3>
+<ul>
+<li><code>GET /api/rewards/my-rewards</code> - Get my rewards</li>
+<li><code>POST /api/rewards/claim/:rewardId</code> - Claim reward</li>
+</ul>
+
+<h3>Leaderboard</h3>
+<ul>
+<li><code>GET /api/leaderboard</code> - Get rankings</li>
+</ul>
+
+<p>See <strong><a href="./API.md">API.md</a></strong> for full documentation.</p>
+
+<h2>🗂️ Database Schema</h2>
+
+<p>Key tables:
+<ul>
+<li><code>referral_codes</code> - Invite codes (10 uses each)</li>
+<li><code>referrals</code> - Attribution and funnel tracking</li>
+<li><code>anti_sybil_checks</code> - Risk scoring and detection signals</li>
+<li><code>rewards</code> - Reward tracking and unlocking</li>
+<li><code>leaderboard</code> - Referrer rankings and quality scores</li>
+</ul></p>
+
+<p>See <strong><a href="./SPEC.md">SPEC.md</a></strong> for full schema.</p>
+
+<h2>📅 Timeline</h2>
+
+<table>
+<thead><tr><th>Phase</th><th>Duration</th><th>Deliverables</th></tr></thead><tbody>
+<tr><td>Phase 1</td><td>Weeks 1-2</td><td>Core referral system, anti-sybil, 500 codes</td></tr>
+<tr><td>Phase 2</td><td>Weeks 3-4</td><td>Rewards, leaderboard, 1,500 codes</td></tr>
+<tr><td>Phase 3</td><td>Weeks 5-8</td><td>USDC rewards, FOMO, 3,000 codes</td></tr>
+</tbody></table>
+
+<p><strong>Total:</strong> ~8 weeks (~80 person-days)</p>
+
+<h2>🤝 Contributing</h2>
+
+<p>This project is part of the DonutTeam ecosystem.</p>
+
+<h3>Team</h3>
+<ul>
+<li><strong>Product Lead:</strong> Javier</li>
+<li><strong>Engineering:</strong> TBD</li>
+<li><strong>Design:</strong> TBD</li>
+<li><strong>Data:</strong> TBD</li>
+</ul>
+
+<h2>📞 Contact</h2>
+
+<p>For questions or support, reach out in the DonutTeam Slack.</p>
+
+<hr>
+
+<p><strong>Last Updated:</strong> 2026-03-06  
+<strong>Status:</strong> Planning Phase  
+<strong>Version:</strong> 1.0</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <p>D0 Referral Campaign • <a href="index.html">Back to Index</a></p>
+  </footer>
+</body>
+</html>

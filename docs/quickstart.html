@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Start Guide - D0 Referral Campaign</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">← D0 Referral</a>
+      <div class="nav-links">
+        <a href="executive-summary.html">Summary</a>
+        <a href="spec.html">Spec</a>
+        <a href="implementation.html">Plan</a>
+        <a href="quickstart.html">Start</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="doc-container">
+    <article class="doc-content">
+      <h1>Quick Start Guide</h1>
+
+<p>Get the D0 Referral Campaign up and running in development.</p>
+
+<h2>Prerequisites</h2>
+
+<ul>
+<li>Node.js 18+</li>
+<li>PostgreSQL 14+</li>
+<li>npm or yarn</li>
+<li>Telegram Bot Token (via @BotFather)</li>
+<li>FingerprintJS API Key (optional for Phase 1)</li>
+<li>IP Intelligence API Key (MaxMind or IPQualityScore)</li>
+</ul>
+
+<h2>1. Database Setup</h2>
+
+<h3>Install PostgreSQL</h3>
+
+<pre><code class="language-bash"># macOS
+brew install postgresql
+brew services start postgresql
+
+<h1>Ubuntu/Debian</h1>
+sudo apt install postgresql
+sudo systemctl start postgresql</code></pre>
+
+<h3>Create Database</h3>
+
+<pre><code class="language-bash">createdb d0_referral_dev</code></pre>
+
+<h3>Run Migrations</h3>
+
+<pre><code class="language-bash">cd backend
+npm install
+npm run migrate</code></pre>
+
+<p>Or manually run SQL migrations:</p>
+
+<pre><code class="language-bash">psql -d d0_referral_dev -f migrations/001_create_referral_tables.sql
+psql -d d0_referral_dev -f migrations/002_create_anti_sybil_tables.sql
+psql -d d0_referral_dev -f migrations/003_create_rewards_tables.sql</code></pre>
+
+<h2>2. Backend Setup</h2>
+
+<h3>Install Dependencies</h3>
+
+<pre><code class="language-bash">cd backend
+npm install</code></pre>
+
+<h3>Environment Variables</h3>
+
+<p>Create <code>.env</code> file:</p>
+
+<pre><code class="language-env"># Database
+DATABASE_URL=postgresql://localhost:5432/d0_referral_dev
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=d0_referral_dev
+DB_USER=postgres
+DB_PASSWORD=
+
+<h1>Server</h1>
+PORT=3000
+NODE_ENV=development
+
+<h1>JWT Secret</h1>
+JWT_SECRET=your-super-secret-jwt-key-change-this
+
+<h1>Anti-Sybil</h1>
+FINGERPRINT_API_KEY=your-fingerprintjs-api-key
+IP_INTELLIGENCE_API_KEY=your-ip-intelligence-api-key
+
+<h1>Telegram Bot</h1>
+TELEGRAM_BOT_TOKEN=your-telegram-bot-token
+TELEGRAM_WEBHOOK_SECRET=random-secret-for-webhooks
+
+<h1>Referral Settings</h1>
+REFERRAL_CODE_LENGTH=8
+REFERRAL_MAX_USES=10
+MIN_ACCOUNT_AGE_DAYS=14
+
+<h1>Email (optional)</h1>
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASSWORD=your-app-password</code></pre>
+
+<h3>Start Backend</h3>
+
+<pre><code class="language-bash">npm run dev</code></pre>
+
+<p>Backend should now be running on <code>http://localhost:3000</code></p>
+
+<h3>Test Endpoints</h3>
+
+<pre><code class="language-bash"># Health check
+curl http://localhost:3000/health
+
+<h1>Generate referral code (requires auth)</h1>
+curl -X POST http://localhost:3000/api/referrals/generate \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"</code></pre>
+
+<h2>3. Frontend Setup</h2>
+
+<h3>Install Dependencies</h3>
+
+<pre><code class="language-bash">cd frontend
+npm install</code></pre>
+
+<h3>Environment Variables</h3>
+
+<p>Create <code>.env.local</code>:</p>
+
+<pre><code class="language-env">NEXT_PUBLIC_API_URL=http://localhost:3000
+NEXT_PUBLIC_FINGERPRINT_API_KEY=your-fingerprintjs-api-key</code></pre>
+
+<h3>Start Frontend</h3>
+
+<pre><code class="language-bash">npm run dev</code></pre>
+
+<p>Frontend should now be running on <code>http://localhost:3001</code></p>
+
+<h2>4. Telegram Bot Setup</h2>
+
+<h3>Create Bot</h3>
+
+<p>1. Talk to @BotFather on Telegram
+2. Send <code>/newbot</code>
+3. Follow instructions to create bot
+4. Save the bot token</p>
+
+<h3>Configure Bot</h3>
+
+<pre><code class="language-bash">cd telegram-bot
+npm install</code></pre>
+
+<p>Create <code>.env</code>:</p>
+
+<pre><code class="language-env">TELEGRAM_BOT_TOKEN=your-telegram-bot-token
+BACKEND_API_URL=http://localhost:3000
+WEBHOOK_SECRET=same-secret-as-backend</code></pre>
+
+<h3>Start Bot</h3>
+
+<pre><code class="language-bash">npm run dev</code></pre>
+
+<p>Bot should now be listening for commands.</p>
+
+<h3>Test Bot</h3>
+
+<p>1. Find your bot on Telegram
+2. Send <code>/start</code>
+3. Bot should respond with welcome message</p>
+
+<h2>5. Database Seed (Optional)</h2>
+
+<h3>Seed Sample Data</h3>
+
+<pre><code class="language-bash">cd backend
+npm run seed</code></pre>
+
+<p>This will create:
+<ul>
+<li>5 sample users</li>
+<li>10 referral codes</li>
+<li>20 sample referrals (various funnel stages)</li>
+<li>Sample anti-sybil checks</li>
+<li>Sample rewards</li>
+</ul></p>
+
+<h2>6. Admin Dashboard (Optional)</h2>
+
+<h3>Install Retool or Similar</h3>
+
+<p>For quick admin UI, use Retool, Forest Admin, or build a simple React admin panel.</p>
+
+<h3>Connect to Database</h3>
+
+<p>Point your admin tool to the PostgreSQL database and create views for:
+<ul>
+<li>Referral codes list</li>
+<li>Flagged users review queue</li>
+<li>Leaderboard rankings</li>
+<li>Analytics dashboard</li>
+</ul></p>
+
+<h2>7. Testing the Flow</h2>
+
+<h3>Create Test User</h3>
+
+<pre><code class="language-bash">curl -X POST http://localhost:3000/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "password": "SecurePass123!",
+    "name": "Test User"
+  }'</code></pre>
+
+<h3>Generate Referral Code</h3>
+
+<pre><code class="language-bash"># First, login to get JWT token
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "password": "SecurePass123!"
+  }'
+
+<h1>Use the returned token to generate code</h1>
+curl -X POST http://localhost:3000/api/referrals/generate \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"</code></pre>
+
+<h3>Test Referral Signup</h3>
+
+<p>1. Open <code>http://localhost:3001/signup?ref=YOUR_CODE</code>
+2. Complete signup flow
+3. Check database for new referral record</p>
+
+<h3>Test Anti-Sybil Detection</h3>
+
+<pre><code class="language-bash">curl -X POST http://localhost:3000/api/sybil/analyze \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": "user-id-to-check"
+  }'</code></pre>
+
+<h2>8. Development Workflow</h2>
+
+<h3>Backend Development</h3>
+
+<pre><code class="language-bash">cd backend
+npm run dev        # Start with auto-reload
+npm run test       # Run tests
+npm run lint       # Lint code
+npm run migrate    # Run migrations
+npm run rollback   # Rollback last migration</code></pre>
+
+<h3>Frontend Development</h3>
+
+<pre><code class="language-bash">cd frontend
+npm run dev        # Start with auto-reload
+npm run test       # Run tests
+npm run lint       # Lint code
+npm run build      # Production build</code></pre>
+
+<h3>Telegram Bot Development</h3>
+
+<pre><code class="language-bash">cd telegram-bot
+npm run dev        # Start with auto-reload
+npm run test       # Run tests</code></pre>
+
+<h2>9. Debugging</h2>
+
+<h3>Enable Debug Logs</h3>
+
+<pre><code class="language-env"># Backend .env
+DEBUG=referral:<em>,anti-sybil:</em>
+LOG_LEVEL=debug</code></pre>
+
+<h3>Check Database</h3>
+
+<pre><code class="language-bash">psql -d d0_referral_dev
+
+<h1>List all referral codes</h1>
+SELECT * FROM referral_codes;
+
+<h1>Check flagged users</h1>
+SELECT * FROM anti_sybil_checks WHERE risk_level IN ('high', 'critical');
+
+<h1>View funnel stats</h1>
+SELECT 
+  COUNT(*) as total,
+  COUNT(wallet_connected_at) as wallet_connected,
+  COUNT(activated_at) as activated,
+  COUNT(retained_7day_at) as retained
+FROM referrals;</code></pre>
+
+<h3>Monitor API Requests</h3>
+
+<pre><code class="language-bash"># Install httpie for easier debugging
+brew install httpie
+
+<h1>Pretty-print API responses</h1>
+http POST localhost:3000/api/auth/login email=test@example.com password=SecurePass123!</code></pre>
+
+<h2>10. Common Issues</h2>
+
+<h3>Database Connection Failed</h3>
+
+<pre><code class="language-bash"># Check if PostgreSQL is running
+brew services list | grep postgresql
+
+<h1>Restart PostgreSQL</h1>
+brew services restart postgresql</code></pre>
+
+<h3>Port Already in Use</h3>
+
+<pre><code class="language-bash"># Find process using port 3000
+lsof -ti:3000
+
+<h1>Kill the process</h1>
+kill -9 $(lsof -ti:3000)</code></pre>
+
+<h3>JWT Token Expired</h3>
+
+<ul>
+<li>Tokens expire after 24 hours (configurable)</li>
+<li>Login again to get a fresh token</li>
+</ul>
+
+<h3>Telegram Bot Not Responding</h3>
+
+<ul>
+<li>Check bot token is correct</li>
+<li>Ensure bot is not paused (@BotFather -> /mybots -> your bot -> Check)</li>
+<li>Verify webhook URL is reachable</li>
+</ul>
+
+<h2>Next Steps</h2>
+
+<p>Once you have the basic flow working:</p>
+
+<p>1. Review <strong><a href="./SPEC.md">SPEC.md</a></strong> for full technical details
+2. Follow <strong><a href="./IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a></strong> for phase breakdown
+3. Implement missing features from Phase 1 checklist
+4. Set up monitoring and analytics
+5. Prepare for Phase 1 launch (500 codes)</p>
+
+<h2>Need Help?</h2>
+
+<ul>
+<li>Check <strong><a href="./SPEC.md">SPEC.md</a></strong> for architecture details</li>
+<li>Review example services in <code>examples/</code> folder</li>
+<li>Ask in DonutTeam Slack</li>
+</ul>
+
+<hr>
+
+<p><strong>Last Updated:</strong> 2026-03-06  
+<strong>Version:</strong> 1.0</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <p>D0 Referral Campaign • <a href="index.html">Back to Index</a></p>
+  </footer>
+</body>
+</html>
